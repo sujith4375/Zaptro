@@ -20,29 +20,32 @@ const App = () => {
   const { cartItem, setCartItem } = useCart()
 
   const getLocation = async () => {
-    navigator.geolocation.getCurrentPosition(async pos => {
-      const { latitude, longitude } = pos.coords
-      // console.log(latitude, longitude);
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
 
-      const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
-      try {
-        const location = await axios.get(url)
-        const exactLocation = location.data.address
-        setLocation(exactLocation)
-        setOpenDropdown(false)
-        // console.log(exactLocation);
+        const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
 
-      } catch (error) {
-        console.log(error);
-
+        try {
+          const location = await axios.get(url);
+          const exactLocation = location.data.address;
+          setLocation(exactLocation);
+          setOpenDropdown(false);
+        } catch (error) {
+          console.error("Reverse geocoding failed:", error);
+        }
+      },
+      (err) => {
+        // 👇 This handles permission denied, blocked, or errors
+        console.error("Geolocation error:", err.message);
+        setLocation({ error: "Location access denied. Please enable it in browser settings." });
       }
-
-    })
+    );
+  } else {
+    setLocation({ error: "Geolocation is not supported by this browser." });
   }
-
-  useEffect(() => {
-    getLocation()
-  }, [])
+};
 
   //Load cart from local storage on initial render
   useEffect(() => {
